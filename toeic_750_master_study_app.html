@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC 750+ Master Study Hub</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & 3D Flashcard flip utilities */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .flashcard-inner {
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    /* Smooth fade transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- CONFIRMATION MODAL (Replaces confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 fade-in">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Xác nhận thao tác</h3>
+      </div>
+      <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Hủy bỏ</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. AUTHENTICATION SCREEN (LOGIN GATE)                                 -->
+  <!-- ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80 fade-in">
+      <!-- Top Brand Header -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-700 px-8 py-7 text-white text-center relative overflow-hidden">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md mb-3 shadow-inner">
+          <i class="fa-solid fa-graduation-cap text-2xl text-white"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">TOEIC 750+ MASTER</h1>
+        <p class="text-indigo-100 text-xs mt-1 font-medium">Hệ thống Luyện thi & Sổ tay Học tập Cá nhân hóa</p>
+      </div>
+
+      <!-- Login Form -->
+      <div class="p-8">
+        <form id="login-form" class="space-y-5">
+          <div>
+            <label for="login-id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">ID Đăng nhập</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-user"></i>
+              </span>
+              <input type="text" id="login-id" required autocomplete="username" placeholder="Nhập ID học viên..."
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input type="password" id="login-password" required autocomplete="current-password" placeholder="Nhập mật khẩu..."
+                class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+              <button type="button" id="toggle-login-pwd" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+            <span>Đăng nhập vào lớp học</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Default Account Hint Box (Hideable) -->
+        <div id="default-hint-box" class="mt-6 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 relative">
+          <button type="button" onclick="document.getElementById('default-hint-box').classList.add('hidden')"
+            title="Ẩn gợi ý" class="absolute top-2.5 right-2.5 text-indigo-400 hover:text-indigo-700 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5 text-sm"></i>
+            <div>
+              <p class="font-bold text-indigo-950">Tài khoản mặc định dùng thử:</p>
+              <p class="mt-1">ID: <code class="px-1.5 py-0.5 bg-white rounded font-mono font-bold text-indigo-700 border border-indigo-200">admin</code> &nbsp;|&nbsp; Mật khẩu: <code class="px-1.5 py-0.5 bg-white rounded font-mono font-bold text-indigo-700 border border-indigo-200">123456</code></p>
+              <p class="mt-1 text-[11px] text-indigo-700">Sau khi vào app, bạn có thể tạo thêm ID & mật khẩu mới hoặc đổi mật khẩu trong mục <strong>Tài khoản</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APPLICATION SHELL (HIDDEN UNTIL LOGGED IN)                    -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- MOBILE HEADER -->
+    <header class="lg:hidden bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-sm tracking-tight block">TOEIC 750+ MASTER</span>
+          <span id="mobile-user-badge" class="text-[11px] text-indigo-300">ID: admin</span>
+        </div>
+      </div>
+      <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </header>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shrink-0">
+      <!-- Brand -->
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-lg">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-white text-base tracking-tight">TOEIC 750+</h2>
+            <p class="text-[11px] text-indigo-400 font-medium">Master Study Notebook</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Current User Info Card -->
+      <div class="px-4 pt-4">
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 flex items-center justify-center font-bold text-sm uppercase" id="user-avatar-initials">AD</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-sm font-bold text-white truncate">Quản trị viên</p>
+            <p id="sidebar-user-id" class="text-xs text-slate-400 truncate">ID: admin</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">750+</span>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-md shadow-indigo-950/50">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Tổng quan & Lộ trình</span>
+        </button>
+
+        <button data-tab="grammar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-book-open w-5 text-center"></i>
+          <span>1. Ngữ pháp Cốt lõi (6 Bài)</span>
+        </button>
+
+        <button data-tab="vocab" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-layer-group w-5 text-center"></i>
+          <span>2. Từ vựng & Flashcards</span>
+        </button>
+
+        <button data-tab="reading" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-file-pen w-5 text-center"></i>
+          <span>3. Luyện đề Đọc (Part 5-6)</span>
+        </button>
+
+        <button data-tab="listening" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-headphones w-5 text-center"></i>
+          <span>4. Luyện Nghe (Part 3-4)</span>
+        </button>
+
+        <button data-tab="writing" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-pen-nib w-5 text-center"></i>
+          <span>5. Luyện Viết & Biến đổi câu</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-slate-800">
+          <button data-tab="accounts" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-users-gear w-5 text-center"></i>
+            <span>Quản lý ID & Mật khẩu</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Logout Button -->
+      <div class="p-4 border-t border-slate-800">
+        <button id="logout-btn" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-slate-200 hover:text-white text-sm font-semibold transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- ================================================================= -->
+      <!-- TAB 0: DASHBOARD & ROADMAP                                        -->
+      <!-- ================================================================= -->
+      <div id="tab-dashboard" class="tab-panel space-y-6 fade-in">
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-r from-indigo-700 via-blue-700 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-bold mb-3">Mục tiêu: TOEIC Listening & Reading 750+</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Xin chào, <span id="dash-welcome-name">Học viên</span>!</h1>
+            <p class="text-indigo-100 text-sm sm:text-base mt-2 leading-relaxed">
+              Toàn bộ hệ thống ngữ pháp 6 bài cốt lõi, sổ tay từ vựng Part 5, bài luyện đọc Part 5–6, luyện nghe Part 3–4 có âm thanh AI và luyện viết đã được tích hợp sẵn sàng cho bạn.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button onclick="switchTab('reading')" class="px-5 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-md">
+                <i class="fa-solid fa-play mr-1.5"></i> Làm đề Reading ngay
+              </button>
+              <button onclick="switchTab('vocab')" class="px-5 py-2.5 rounded-xl bg-indigo-600/60 border border-indigo-400/40 text-white font-bold text-sm hover:bg-indigo-600 transition">
+                <i class="fa-solid fa-clone mr-1.5"></i> Ôn Flashcards Từ vựng
+              </button>
+            </div>
+          </div>
+          <i class="fa-solid fa-award text-white/10 text-9xl absolute -right-4 -bottom-4 pointer-events-none"></i>
+        </div>
+
+        <!-- Personal Progress Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Câu Đọc đã làm</span>
+              <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span>
+            </div>
+            <p id="stat-reading-done" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            <p id="stat-reading-acc" class="text-xs text-emerald-600 font-semibold mt-1">Tỷ lệ đúng: 0%</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Từ vựng đã thuộc</span>
+              <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-star"></i></span>
+            </div>
+            <p id="stat-vocab-mastered" class="text-2xl font-extrabold text-slate-900 mt-2">0 / 0</p>
+            <p class="text-xs text-slate-500 mt-1">Đánh dấu thuộc trong Flashcards</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Bài Nghe hoàn thành</span>
+              <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-headphones"></i></span>
+            </div>
+            <p id="stat-listening-done" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Part 3 Conversations & Part 4 Talks</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Bài Viết hoàn thành</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-pen-nib"></i></span>
+            </div>
+            <p id="stat-writing-done" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Viết lại câu & Email công sở</p>
+          </div>
+        </div>
+
+        <!-- 3-Stage Roadmap -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2 mb-4">
+            <i class="fa-solid fa-map-location-dot text-indigo-600"></i>
+            <span>Lộ trình Chinh phục TOEIC 750+ (Listening ~400+ & Reading ~360+)</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">Giai đoạn 1 (Tuần 1–2)</span>
+              <h3 class="font-bold text-slate-900 mt-3">Nền tảng Ngữ pháp & Từ loại</h3>
+              <ul class="mt-2.5 space-y-2 text-xs text-slate-600 leading-relaxed">
+                <li>• Nắm vững 6 bài ngữ pháp trọng tâm: Cấu trúc câu, Thì/Bị động, Danh/Đại từ, Tính/Trạng từ, Liên từ/Giới từ.</li>
+                <li>• Học từ vựng kèm <strong>Collocations</strong> & họ từ (Word Family).</li>
+                <li>• Luyện phản xạ từ để hỏi Part 1 & Part 2.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold">Giai đoạn 2 (Tuần 3–5)</span>
+              <h3 class="font-bold text-slate-900 mt-3">Kỹ năng Chuyên sâu & Paraphrasing</h3>
+              <ul class="mt-2.5 space-y-2 text-xs text-slate-600 leading-relaxed">
+                <li>• <strong>Part 5:</strong> Giải dưới 20 giây/câu bằng phương pháp xét vị trí trống.</li>
+                <li>• <strong>Part 6:</strong> Đọc mạch văn và chọn câu chèn phù hợp.</li>
+                <li>• <strong>Part 3 & 4:</strong> Đọc trước câu hỏi, gạch keyword và bắt từ đồng nghĩa (Paraphrase).</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">Giai đoạn 3 (Tuần 6+)</span>
+              <h3 class="font-bold text-slate-900 mt-3">Tăng tốc, Tránh bẫy & Luyện đề</h3>
+              <ul class="mt-2.5 space-y-2 text-xs text-slate-600 leading-relaxed">
+                <li>• Phân bổ 75 phút Reading hợp lý (Part 5-6 tối đa 20 phút).</li>
+                <li>• Nhận diện bẫy đồng âm, từ dễ nhầm (<em>effect/affect, by/at the end of</em>).</li>
+                <li>• Ôn tập nhật ký lỗi sai và luyện viết câu chuẩn công sở.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: GRAMMAR (6 CORE LESSONS FROM USER'S NOTEBOOK)              -->
+      <!-- ================================================================= -->
+      <div id="tab-grammar" class="tab-panel hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Ngữ pháp TOEIC Cốt lõi (6 Chuyên đề)</h1>
+            <p class="text-sm text-slate-500 mt-1">Tổng hợp đầy đủ từ tài liệu học tập kèm công thức, bẫy và bài tập thực hành nhanh.</p>
+          </div>
+        </div>
+
+        <!-- Lesson Selector Pills -->
+        <div id="grammar-lesson-tabs" class="flex flex-wrap gap-2"></div>
+
+        <!-- Selected Lesson Content Container -->
+        <div id="grammar-lesson-content" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden"></div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: VOCABULARY & COLLOCATIONS + FLASHCARDS                     -->
+      <!-- ================================================================= -->
+      <div id="tab-vocab" class="tab-panel hidden space-y-6 fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Sổ tay Từ vựng & Collocations TOEIC 750+</h1>
+            <p class="text-sm text-slate-500 mt-1">Trích xuất từ bộ từ vựng Part 5 (STT 1–100) & các đoạn hội thoại/bài đọc trọng tâm.</p>
+          </div>
+          <!-- Mode Switcher: List vs Flashcard -->
+          <div class="inline-flex rounded-xl bg-slate-200/80 p-1 self-start">
+            <button id="vocab-mode-list-btn" onclick="setVocabMode('list')" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+              <i class="fa-solid fa-table-list mr-1.5"></i> Danh sách & Tra cứu
+            </button>
+            <button id="vocab-mode-card-btn" onclick="setVocabMode('flashcard')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              <i class="fa-solid fa-clone mr-1.5"></i> Luyện Flashcards
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="vocab-search" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt hoặc collocation..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <select id="vocab-topic-filter" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="ALL">Tất cả chủ đề</option>
+            <option value="Office & Administration">Office & Administration</option>
+            <option value="Human Resources">Human Resources & Recruitment</option>
+            <option value="Business & Finance">Business & Finance</option>
+            <option value="Marketing & Sales">Marketing & Sales</option>
+            <option value="Contracts & Legal">Contracts & Agreements</option>
+            <option value="Traps & Collocations">Bẫy & Cụm từ dễ nhầm</option>
+          </select>
+        </div>
+
+        <!-- VIEW A: VOCABULARY LIST -->
+        <div id="vocab-list-view" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- VIEW B: FLASHCARD INTERACTIVE DECK -->
+        <div id="vocab-flashcard-view" class="hidden max-w-xl mx-auto py-4 space-y-5">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span id="fc-counter">Thẻ 1 / 30</span>
+            <span id="fc-topic-badge" class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">Chủ đề</span>
+          </div>
+
+          <!-- 3D Flip Card -->
+          <div class="perspective-1000 h-80 cursor-pointer" onclick="flipFlashcard()">
+            <div id="flashcard-inner" class="flashcard-inner relative w-full h-full transform-style-3d">
+              <!-- Front -->
+              <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-indigo-100 shadow-xl p-8 flex flex-col items-center justify-center text-center">
+                <span class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-2">Nhấn vào thẻ để lật</span>
+                <h2 id="fc-word" class="text-3xl sm:text-4xl font-extrabold text-slate-900">Word</h2>
+                <p id="fc-ipa" class="text-sm font-mono text-slate-500 mt-2">/ipa/</p>
+                <span id="fc-pos" class="mt-3 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">(n)</span>
+                <button type="button" onclick="event.stopPropagation(); speakText(document.getElementById('fc-word').textContent)"
+                  class="mt-5 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                  <i class="fa-solid fa-volume-high mr-1.5"></i> Nghe phát âm
+                </button>
+              </div>
+              <!-- Back -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl shadow-xl p-7 flex flex-col justify-between overflow-y-auto">
+                <div>
+                  <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                    <span id="fc-meaning" class="text-xl font-extrabold text-amber-300">Nghĩa tiếng Việt</span>
+                    <button type="button" onclick="event.stopPropagation(); speakText(document.getElementById('fc-example').textContent)"
+                      class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs">
+                      <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                  </div>
+                  <p class="text-xs text-indigo-200 mt-3 font-semibold">Cách dùng & Lưu ý:</p>
+                  <p id="fc-usage" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+                  <p class="text-xs text-indigo-200 mt-3 font-semibold">Ví dụ TOEIC:</p>
+                  <p id="fc-example" class="text-sm italic text-white mt-1 leading-relaxed"></p>
+                </div>
+                <p class="text-[11px] text-indigo-300 text-center pt-2">Nhấn để lật lại mặt trước</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flashcard Controls -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="prevFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+              <i class="fa-solid fa-chevron-left mr-1"></i> Trước
+            </button>
+            <button id="fc-master-btn" onclick="toggleMasterCurrentVocab()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
+              <i class="fa-solid fa-check mr-1.5"></i> Đánh dấu Đã thuộc
+            </button>
+            <button onclick="nextFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+              Tiếp <i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: READING PRACTICE (PART 5 & PART 6 WITH TUTOR EXPLANATION)  -->
+      <!-- ================================================================= -->
+      <div id="tab-reading" class="tab-panel hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Luyện đề Đọc hiểu (Part 5 & Part 6)</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Câu hỏi trích từ tài liệu kèm giải thích chi tiết chuẩn gia sư TOEIC 750+.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="reading-filter" onchange="renderReadingQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-slate-700 outline-none">
+              <option value="ALL">Tất cả câu hỏi (20 câu)</option>
+              <option value="PART5_GRAMMAR">Part 5 - Ngữ pháp & Từ loại</option>
+              <option value="PART5_VOCAB">Part 5 - Từ vựng & Bẫy</option>
+              <option value="PART6">Part 6 - Hoàn thành đoạn văn</option>
+            </select>
+            <div class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-mono font-bold text-xs flex items-center gap-1.5">
+              <i class="fa-regular fa-clock"></i>
+              <span id="reading-timer">00:00</span>
+            </div>
+            <button onclick="resetReadingQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Làm lại
+            </button>
+          </div>
+        </div>
+
+        <!-- Reading Questions Container -->
+        <div id="reading-questions-container" class="space-y-5"></div>
+
+        <!-- Submit Reading Test Bar -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-20">
+          <div>
+            <p class="text-sm font-bold text-slate-800">Đã chọn: <span id="reading-answered-count" class="text-indigo-600">0</span> câu</p>
+            <p id="reading-score-banner" class="text-xs text-slate-500">Nộp bài để xem chấm điểm và phân tích chi tiết từng đáp án.</p>
+          </div>
+          <button id="submit-reading-btn" onclick="submitReadingQuiz()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+            <i class="fa-solid fa-check-circle mr-1.5"></i> Nộp bài & Xem giải thích
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: LISTENING PRACTICE (PART 3 & PART 4 WITH AI SPEECH)        -->
+      <!-- ================================================================= -->
+      <div id="tab-listening" class="tab-panel hidden space-y-6 fade-in">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Luyện Nghe TOEIC (Part 3 & Part 4)</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Áp dụng bí kíp: Đọc trước 3 câu hỏi &rarr; Gạch keyword &rarr; Nghe bắt Paraphrase.</p>
+          </div>
+          <!-- Speech Rate Control -->
+          <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl self-start">
+            <span class="text-xs font-bold text-slate-600 px-2">Tốc độ đọc:</span>
+            <button onclick="setSpeechRate(0.8)" data-rate="0.8" class="rate-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">0.8x</button>
+            <button onclick="setSpeechRate(1.0)" data-rate="1.0" class="rate-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm">1.0x</button>
+            <button onclick="setSpeechRate(1.2)" data-rate="1.2" class="rate-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">1.2x</button>
+          </div>
+        </div>
+
+        <!-- Listening Passages Container -->
+        <div id="listening-container" class="space-y-6"></div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: WRITING & SENTENCE TRANSFORMATION                          -->
+      <!-- ================================================================= -->
+      <div id="tab-writing" class="tab-panel hidden space-y-6 fade-in">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Luyện Viết & Biến đổi Cấu trúc TOEIC</h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Thực hành chuyển đổi câu chủ động sang bị động (từ Bài 2 trong tài liệu) và viết câu/email công sở sử dụng từ khóa TOEIC chuẩn 750+.
+          </p>
+        </div>
+
+        <div id="writing-tasks-container" class="space-y-5"></div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 6: ACCOUNT MANAGEMENT (ADD / EDIT / DELETE ID & PASSWORD)     -->
+      <!-- ================================================================= -->
+      <div id="tab-accounts" class="tab-panel hidden space-y-6 fade-in">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quản lý ID & Mật khẩu Đăng nhập</h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Thêm tài khoản học viên mới, đổi mật khẩu hoặc quản lý danh sách người dùng (dữ liệu lưu trữ trực tiếp trên trình duyệt).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Add New Account Form -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 mb-4">
+              <i class="fa-solid fa-user-plus text-indigo-600"></i>
+              <span>Thêm ID & Mật khẩu mới</span>
+            </h2>
+            <form id="add-account-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tên hiển thị học viên</label>
+                <input type="text" id="new-acc-name" required placeholder="VD: Nguyễn Văn A"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">ID Đăng nhập mới</label>
+                <input type="text" id="new-acc-id" required placeholder="VD: hocvien01 (viết liền không dấu)"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mật khẩu</label>
+                <input type="password" id="new-acc-pwd" required minlength="4" placeholder="Tối thiểu 4 ký tự"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+                <i class="fa-solid fa-plus mr-1.5"></i> Tạo tài khoản mới
+              </button>
+            </form>
+          </div>
+
+          <!-- Change Current User Password Form -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 mb-4">
+              <i class="fa-solid fa-key text-amber-600"></i>
+              <span>Đổi mật khẩu tài khoản hiện tại (<span id="pwd-current-id" class="text-indigo-600">admin</span>)</span>
+            </h2>
+            <form id="change-pwd-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mật khẩu hiện tại</label>
+                <input type="password" id="old-pwd-input" required placeholder="Nhập mật khẩu cũ..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mật khẩu mới</label>
+                <input type="password" id="new-pwd-input" required minlength="4" placeholder="Nhập mật khẩu mới..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Xác nhận mật khẩu mới</label>
+                <input type="password" id="confirm-pwd-input" required minlength="4" placeholder="Nhập lại mật khẩu mới..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-md transition">
+                <i class="fa-solid fa-shield-halved mr-1.5"></i> Cập nhật mật khẩu
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Registered Accounts Table -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900">Danh sách Tài khoản đã thiết lập</h2>
+            <span id="total-accounts-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">1 tài khoản</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                  <th class="py-3.5 px-6 font-bold">ID Đăng nhập</th>
+                  <th class="py-3.5 px-6 font-bold">Tên học viên</th>
+                  <th class="py-3.5 px-6 font-bold">Mật khẩu</th>
+                  <th class="py-3.5 px-6 font-bold">Vai trò</th>
+                  <th class="py-3.5 px-6 font-bold text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & TOEIC 750+ DATASET                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA REPOSITORY (EXTRACTED FROM USER'S TOEIC 750+ NOTEBOOK)
+    // =========================================================================
+
+    // 6 Core Grammar Lessons
+    const GRAMMAR_LESSONS = [
+      {
+        id: 'lesson1',
+        title: 'Bài 1: Tổng quan Ngữ pháp & Cấu trúc Câu',
+        subtitle: 'Cách phân tích S - V - O, Cụm danh từ & Hòa hợp Chủ - Vị',
+        sections: [
+          {
+            heading: '1. Quy trình 4 bước phân tích một câu TOEIC',
+            points: [
+              '<strong>Bước 1 - Xác định Động từ chính:</strong> Tìm động từ chia thì (hiện tại, quá khứ, tương lai, hoàn thành), động từ khiếm khuyết (<em>can, could, may, might, have to, must + Vo</em>) hoặc động từ <em>to be + Adj / Cụm N / Cụm giới từ</em>.',
+              '<strong>Bước 2 - Tìm Chủ ngữ (Subject):</strong> Thường là danh từ hoặc cụm danh từ. Trong một cụm danh từ, <strong>danh từ chính luôn đứng cuối cùng</strong>.',
+              '<strong>Bước 3 - Tìm Thành phần bổ ngữ:</strong> Cụm giới từ (<em>in the lobby, for more than 10 years</em>), mệnh đề quan hệ (<em>who, which, that</em>), hoặc cụm <em>to V</em>.',
+              '<strong>Bước 4 - Kiểm tra Hòa hợp Chủ ngữ & Động từ:</strong> Chủ ngữ số ít đi với động từ số ít (<em>Vs/es, is, was, has</em>); Chủ ngữ số nhiều đi với động từ số nhiều (<em>Vo, are, were, have</em>).'
+            ]
+          },
+          {
+            heading: '2. Công thức Cụm danh từ Căn bản',
+            formula: 'A / An / The / Many / Every / Tính từ sở hữu (my, their...) + Tính từ + Danh từ chính',
+            examples: [
+              { en: 'The human resources department will take further steps.', vi: 'Phòng nhân sự sẽ thực hiện các bước tiếp theo.' },
+              { en: 'Retaining competent employees is important to succeed in business.', vi: 'Giữ chân những nhân viên có năng lực là điều quan trọng để thành công trong kinh doanh.' },
+              { en: 'International Affairs, a monthly journal, has been published for more than 10 years.', vi: 'Tạp chí hàng tháng International Affairs đã được phát hành hơn 10 năm.' }
+            ]
+          }
+        ],
+        quickDrill: {
+          question: 'All new employees must _____ this week\'s session on company policies.',
+          options: ['attendance', 'attend', 'attending', 'attended'],
+          correct: 1,
+          explanation: 'Sau động từ khiếm khuyết "must" bắt buộc dùng động từ nguyên mẫu không "to" (Vo) -> chọn "attend".'
+        }
+      },
+      {
+        id: 'lesson2',
+        title: 'Bài 2: Động từ, Thì, Câu bị động & Thể giả định',
+        subtitle: 'Modal Verbs, Thì thường gặp, Câu mệnh lệnh & Cấu trúc Subjunctive',
+        sections: [
+          {
+            heading: '1. Chủ động vs. Bị động với Động từ khiếm khuyết',
+            formula: 'Chủ động: S + Modal Verb (can, should, must, will...) + Vo\nBị động: S + Modal Verb + be + V3/ed',
+            examples: [
+              { en: 'Every manager should attend the monthly business meeting.', vi: 'Mọi quản lý nên tham dự cuộc họp kinh doanh hàng tháng. (Chủ động)' },
+              { en: 'All financial reports must be sent to the accounting department.', vi: 'Tất cả báo cáo tài chính phải được gửi đến phòng kế toán. (Bị động)' }
+            ]
+          },
+          {
+            heading: '2. Thể Giả định (Subjunctive) — Bẫy kinh điển TOEIC 750+',
+            formula: 'S1 + request / suggest / recommend / propose / ask / insist + that + S2 + (should) + Vo (Chủ động) / be + V3 (Bị động)',
+            points: [
+              '<strong>Dấu hiệu cực kỳ quan trọng:</strong> Trong mệnh đề sau <em>that</em>, động từ luôn ở dạng <strong>nguyên mẫu (Vo hoặc be V3)</strong> bất kể chủ ngữ S2 là số ít hay số nhiều, hay thì của động từ chính ở quá khứ.',
+              '<strong>Câu mệnh lệnh:</strong> Đứng đầu câu không có chủ ngữ, bắt đầu bằng <strong>Vo</strong> (VD: <em>Contact the personnel department directly if you have any questions.</em>).'
+            ],
+            examples: [
+              { en: 'The system engineer has requested that the existing computer system be upgraded as soon as possible.', vi: 'Kỹ sư hệ thống đã yêu cầu rằng hệ thống máy tính hiện tại phải được nâng cấp sớm nhất có thể.' },
+              { en: 'Many companies have requested that regulations on foreign investments be lifted gradually.', vi: 'Nhiều công ty đã yêu cầu các quy định về đầu tư nước ngoài được dỡ bỏ dần dần.' }
+            ]
+          }
+        ],
+        quickDrill: {
+          question: 'The manager requested that all staff _____ their monthly reports by Friday.',
+          options: ['submits', 'submitted', 'submit', 'submitting'],
+          correct: 2,
+          explanation: 'Cấu trúc thể giả định: requested + that + S + Vo (nguyên mẫu). Dù "staff" hay chủ ngữ số ít cũng dùng "submit".'
+        }
+      },
+      {
+        id: 'lesson3',
+        title: 'Bài 3: Danh từ, Cụm danh từ & Bảng Đại từ',
+        subtitle: 'Vị trí Danh từ, Danh động từ (V-ing) & Phân biệt Đại từ',
+        sections: [
+          {
+            heading: '1. Ba vị trí vàng của Danh từ',
+            points: [
+              '<strong>Làm Chủ ngữ (Subject):</strong> Đứng đầu câu trước động từ chính (VD: <em>Construction for the new plant will begin next week.</em>).',
+              '<strong>Làm Tân ngữ (Object):</strong> Đứng sau ngoại động từ (VD: <em>submit receipts, verify travel expenses</em>).',
+              '<strong>Đứng sau Giới từ:</strong> Sau <em>in, on, at, for, of, with, after, before...</em> (VD: <em>in observance of Independence Day</em>).'
+            ]
+          },
+          {
+            heading: '2. Phân biệt Đại từ thường gặp trong TOEIC',
+            points: [
+              '<strong>Tính từ sở hữu (my, your, his, her, its, our, their) + Danh từ:</strong> Không bao giờ đứng một mình (VD: <em>submit their opinions, his application</em>).',
+              '<strong>Đại từ phản thân (myself, himself, herself, itself, themselves):</strong> Dùng để nhấn mạnh chủ ngữ (<em>The president himself welcomed...</em>) hoặc khi chủ ngữ và tân ngữ là một (<em>by himself = một mình</em>).',
+              '<strong>That / Those thay thế danh từ:</strong> <em>that</em> thay cho danh từ số ít/không đếm được (<em>the quality of our service is better than <strong>that</strong> of our competitors</em>); <em>those</em> thay cho danh từ số nhiều hoặc chỉ "những người mà" (<em>Priority will be given to <strong>those</strong> who...</em>).',
+              '<strong>Another vs. The other:</strong> <em>Another</em> + N số ít (một cái khác bất kỳ); <em>The other</em> (cái còn lại cuối cùng trong nhóm xác định, VD: 2 trong 3 kế hoạch không đạt &rarr; <em>the other</em> sẽ được xem xét).'
+            ]
+          }
+        ],
+        quickDrill: {
+          question: 'We are proud that the quality of our service is far better than _____ of our competitors.',
+          options: ['those', 'that', 'they', 'them'],
+          correct: 1,
+          explanation: 'Cần đại từ thay thế cho danh từ không đếm được số ít "the quality" ở vế trước -> dùng "that".'
+        }
+      },
+      {
+        id: 'lesson4',
+        title: 'Bài 4: Tính từ, Phân từ & Câu So sánh',
+        subtitle: 'Vị trí Tính từ, Phân từ V-ing/V-ed & Nhấn mạnh so sánh hơn',
+        sections: [
+          {
+            heading: '1. Vị trí của Tính từ & Phân từ (V-ing / V-ed)',
+            points: [
+              '<strong>Trước Danh từ:</strong> Bổ nghĩa cho danh từ (VD: <em>frequent inspections, creative advertising ideas, proposed revisions</em>).',
+              '<strong>Sau Động từ nối (Linking Verbs):</strong> <em>be, become, remain, seem, look, feel, prove... + Adj</em> (VD: <em>develop skills to remain competitive</em>).',
+              '<strong>Phân biệt Tính từ đuôi -ing và -ed:</strong> Đuôi <strong>-ing</strong> chỉ tính chất/bản chất gây ra cảm xúc (<em>troubling news, frustrating terms</em>); đuôi <strong>-ed</strong> chỉ cảm xúc của con người hoặc mang nghĩa bị động (<em>interested in, satisfied with, suggested revisions</em>).'
+            ]
+          },
+          {
+            heading: '2. Cấu trúc So sánh & Từ nhấn mạnh',
+            formula: 'So sánh bằng: as + Adj/Adv + as\nSo sánh hơn: Adj-er / more + Adj + than\nNhấn mạnh so sánh hơn: far / much / even / significantly + Adj-er / more Adj',
+            examples: [
+              { en: 'The admission fee is far more expensive than we expected.', vi: 'Phí vào cửa đắt hơn nhiều so với chúng tôi dự kiến.' },
+              { en: 'Taking a subway is faster than any other available method.', vi: 'Đi tàu điện ngầm nhanh hơn bất kỳ phương tiện nào khác.' }
+            ]
+          }
+        ],
+        quickDrill: {
+          question: 'You need to develop your communication skills to remain _____.',
+          options: ['compete', 'competition', 'competitively', 'competitive'],
+          correct: 3,
+          explanation: 'Động từ nối "remain" (duy trì trạng thái) cần một Tính từ theo sau -> chọn "competitive".'
+        }
+      },
+      {
+        id: 'lesson5',
+        title: 'Bài 5: Trạng từ & 4 Vị trí Vàng',
+        subtitle: 'Cách nhận diện đuôi -ly và những trường hợp ngoại lệ bẫy TOEIC',
+        sections: [
+          {
+            heading: '1. 4 Vị trí vàng của Trạng từ (Adverb)',
+            points: [
+              '<strong>1. Bổ nghĩa cho Động từ thường:</strong> Đứng trước hoặc sau động từ thường (VD: <em>regretfully announced, respond promptly</em>).',
+              '<strong>2. Giữa Trợ động từ và Động từ chính:</strong> <em>will/have/be + Adv + V</em> (VD: <em>will probably rise, are conveniently placed, has decreased slightly</em>).',
+              '<strong>3. Bổ nghĩa cho Tính từ / Phân từ:</strong> <em>Adv + Adj</em> (VD: <em>deeply troubling, relatively inexperienced</em>).',
+              '<strong>4. Bổ nghĩa cho cả câu:</strong> Đứng đầu câu trước dấu phẩy (VD: <em>Unfortunately, we cannot...</em>).'
+            ]
+          },
+          {
+            heading: '2. Cảnh báo Ngoại lệ dễ nhầm',
+            points: [
+              '<strong>Đuôi -ly nhưng là TÍNH TỪ (Danh từ + ly = Tính từ):</strong> <em>timely</em> (kịp thời - <em>in a timely manner</em>), <em>costly</em> (đắt đỏ), <em>friendly</em> (thân thiện), <em>daily/weekly/monthly</em> (hàng ngày/tuần/tháng).',
+              '<strong>Trạng từ không có đuôi -ly:</strong> <em>fast, hard, late, well</em>.'
+            ]
+          }
+        ],
+        quickDrill: {
+          question: 'Please notify technical support staff in a _____ manner if you need assistance.',
+          options: ['time', 'timely', 'timing', 'times'],
+          correct: 1,
+          explanation: 'Cụm từ cố định trong TOEIC: "in a timely manner" (một cách kịp thời). "Timely" là tính từ bổ nghĩa cho danh từ "manner".'
+        }
+      },
+      {
+        id: 'lesson6',
+        title: 'Bài 6: Liên từ, Giới từ & Mệnh đề Quan hệ',
+        subtitle: 'Liên từ tương quan, Phân biệt Liên từ vs Giới từ & Đại từ quan hệ',
+        sections: [
+          {
+            heading: '1. Phân biệt Liên từ (Conjunction) và Giới từ (Preposition)',
+            formula: 'Liên từ (because, although, once, if, while) + Mệnh đề (S + V)\nGiới từ (because of, due to, despite, in spite of, during) + Cụm Danh từ / V-ing',
+            examples: [
+              { en: 'Your order will be delayed due to a problem beyond our control.', vi: 'Đơn hàng của bạn sẽ bị trễ do một sự cố ngoài tầm kiểm soát. (due to + Cụm danh từ)' },
+              { en: 'Although he is relatively inexperienced, Rick has a lot of potential.', vi: 'Mặc dù anh ấy khá thiếu kinh nghiệm, Rick có rất nhiều tiềm năng. (Although + Mệnh đề)' }
+            ]
+          },
+          {
+            heading: '2. Liên từ tương quan (Correlative Conjunctions)',
+            points: [
+              '<strong>both A and B:</strong> cả A và B',
+              '<strong>either A or B:</strong> hoặc A hoặc B',
+              '<strong>neither A nor B:</strong> không A cũng không B',
+              '<strong>not only A but also B:</strong> không những A mà còn B'
+            ]
+          },
+          {
+            heading: '3. Mệnh đề Quan hệ (Relative Clauses)',
+            points: [
+              '<strong>who:</strong> thay cho danh từ chỉ người làm chủ ngữ (<em>Visitors who need directions...</em>).',
+              '<strong>which / that:</strong> thay cho danh từ chỉ vật/sự việc (<em>the job fair which is scheduled...</em>).',
+              '<strong>Rút gọn MĐQH:</strong> Chủ động rút gọn thành <strong>V-ing</strong>; Bị động rút gọn thành <strong>V3/ed</strong> (VD: <em>the sheet provided = the sheet which was provided</em>).'
+            ]
+          }
+        ],
+        quickDrill: {
+          question: 'The furniture you ordered yesterday is expected to arrive _____ today or tomorrow.',
+          options: ['neither', 'both', 'either', 'not only'],
+          correct: 2,
+          explanation: 'Phía sau có liên từ "or" -> đi theo cặp tương quan cố định "either ... or ..." (hoặc hôm nay hoặc ngày mai).'
+        }
+      }
+    ];
+
+    // Vocabulary & Collocations Dataset (Extracted from User's Part 5 STT 1-100 & Passages)
+    const VOCAB_DATA = [
+      {
+        word: 'request',
+        ipa: '/rɪˈkwest/',
+        pos: 'v, n',
+        topic: 'Contracts & Legal',
+        meaning: 'yêu cầu; lời yêu cầu',
+        usage: 'Trong văn viết trang trọng TOEIC dùng: request that + S + Vo, hoặc request + N. Phân biệt với ask sb to do sth.',
+        example: 'The manager requested that all staff submit their reports by Friday.'
+      },
+      {
+        word: 'assistance',
+        ipa: '/əˈsɪs.təns/',
+        pos: 'n',
+        topic: 'Office & Administration',
+        meaning: 'sự hỗ trợ, giúp đỡ',
+        usage: 'Danh từ không đếm được. Thường gặp trong cụm: technical assistance, offer/provide assistance, with the assistance of.',
+        example: 'Customers can contact the help desk for technical assistance.'
+      },
+      {
+        word: 'effectively',
+        ipa: '/ɪˈfek.tɪv.li/',
+        pos: 'adv',
+        topic: 'Business & Finance',
+        meaning: 'một cách hiệu quả',
+        usage: 'Bổ nghĩa cho động từ hành động (manage, use, implement, communicate).',
+        example: 'The new software helps the team effectively manage client schedules.'
+      },
+      {
+        word: 'interruption',
+        ipa: '/ˌɪn.təˈrʌp.ʃən/',
+        pos: 'n',
+        topic: 'Office & Administration',
+        meaning: 'sự gián đoạn, ngắt quãng',
+        usage: 'Thường đi với: avoid any interruption, without interruption.',
+        example: 'Please silence your phones to avoid any interruption during the presentation.'
+      },
+      {
+        word: 'candidate',
+        ipa: '/ˈkæn.dɪ.dət/',
+        pos: 'n',
+        topic: 'Human Resources',
+        meaning: 'ứng viên (xin việc)',
+        usage: 'Đồng nghĩa với applicant. Collocation: qualified/potential candidate.',
+        example: 'Each candidate must complete an assessment before the final interview.'
+      },
+      {
+        word: 'submit',
+        ipa: '/səbˈmɪt/',
+        pos: 'v',
+        topic: 'Office & Administration',
+        meaning: 'nộp, đệ trình',
+        usage: 'Thường đi với: submit an application / report / proposal / receipt / timesheet.',
+        example: 'Please submit your expense claim before the end of the month.'
+      },
+      {
+        word: 'fringe benefits',
+        ipa: '/frɪndʒ ˈben.ɪ.fɪts/',
+        pos: 'n phr',
+        topic: 'Human Resources',
+        meaning: 'phúc lợi phụ (ngoài lương)',
+        usage: 'Chỉ các quyền lợi như bảo hiểm y tế, trợ cấp đi lại, nghỉ phép có lương.',
+        example: 'Full-time employees receive health insurance and other fringe benefits.'
+      },
+      {
+        word: 'adverse effect',
+        ipa: '/ˈæd.vɜːs ɪˈfekt/',
+        pos: 'n phr',
+        topic: 'Traps & Collocations',
+        meaning: 'tác động/ảnh hưởng xấu',
+        usage: 'BẪY: Phân biệt "effect" (Danh từ - have an adverse effect on) với "affect" (Động từ - affect sth directly).',
+        example: 'Prolonged supply delays can have an adverse effect on customer satisfaction.'
+      },
+      {
+        word: 'by the end of / at the end of',
+        ipa: '/baɪ ði end əv/',
+        pos: 'prep phr',
+        topic: 'Traps & Collocations',
+        meaning: 'trước cuối... (deadline) / vào cuối...',
+        usage: 'BẪY: "By the end of" nhấn mạnh hạn chót phải hoàn thành trước đó; "At the end of" chỉ thời điểm cuối cùng của kỳ hạn/không gian.',
+        example: 'All expense reports are due by the end of the week.'
+      },
+      {
+        word: 'keynote speaker',
+        ipa: '/ˈkiː.nəʊt ˈspiː.kər/',
+        pos: 'n phr',
+        topic: 'Business & Finance',
+        meaning: 'diễn giả chính (tại hội nghị)',
+        usage: 'Xuất hiện thường xuyên trong ngữ cảnh hội thảo (conference, seminar, summit).',
+        example: 'A renowned economist will serve as the keynote speaker at the summit.'
+      },
+      {
+        word: 'safety deposit box',
+        ipa: '/ˈseɪf.ti dɪˈpɒz.ɪt bɒks/',
+        pos: 'n phr',
+        topic: 'Business & Finance',
+        meaning: 'két an toàn (tại ngân hàng)',
+        usage: 'Dùng khi nói về việc lưu giữ giấy tờ pháp lý quan trọng hoặc tài sản giá trị.',
+        example: 'Important original deeds are stored in a safety deposit box.'
+      },
+      {
+        word: 'affordable',
+        ipa: '/əˈfɔː.də.bəl/',
+        pos: 'adj',
+        topic: 'Marketing & Sales',
+        meaning: 'giá cả phải chăng, vừa túi tiền',
+        usage: 'Collocation: affordable housing, affordable prices. Không nhầm với expensive.',
+        example: 'City planners studied the effects of affordable housing on local neighborhoods.'
+      },
+      {
+        word: 'annual budget',
+        ipa: '/ˈæn.ju.əl ˈbʌdʒ.ɪt/',
+        pos: 'n phr',
+        topic: 'Business & Finance',
+        meaning: 'ngân sách hằng năm',
+        usage: 'Collocation: prepare / approve / exceed the annual budget.',
+        example: 'Department heads must submit requests for the annual budget by October.'
+      },
+      {
+        word: 'complex',
+        ipa: '/ˈkɒm.pleks/',
+        pos: 'n, adj',
+        topic: 'Traps & Collocations',
+        meaning: '(n) khu phức hợp; (adj) phức tạp',
+        usage: 'BẪY ĐA NGHĨA: Khi đứng sau mạo từ "an office complex" là danh từ (tòa nhà liên hợp); khi là tính từ nghĩa là phức tạp.',
+        example: 'The company operates out of a modern office complex downtown.'
+      },
+      {
+        word: 'verify',
+        ipa: '/ˈver.ɪ.faɪ/',
+        pos: 'v',
+        topic: 'Office & Administration',
+        meaning: 'xác minh, kiểm tra tính xác thực',
+        usage: 'Collocation: verify the hours, verify travel expenses, verify identity.',
+        example: 'Supervisors must verify the hours logged by part-time staff.'
+      },
+      {
+        word: 'resistance',
+        ipa: '/rɪˈzɪs.təns/',
+        pos: 'n',
+        topic: 'Business & Finance',
+        meaning: 'sự phản đối, kháng cự',
+        usage: 'Đi với giới từ "to": show strong resistance to + N.',
+        example: 'Local residents have shown strong resistance to the highway expansion.'
+      },
+      {
+        word: 'remainder',
+        ipa: '/rɪˈmeɪn.dər/',
+        pos: 'n',
+        topic: 'Traps & Collocations',
+        meaning: 'phần còn lại, thời gian còn lại',
+        usage: 'Cụm cố định: for the remainder of the week / day / year.',
+        example: 'Several samples of office uniforms will be on display for the remainder of the week.'
+      },
+      {
+        word: 'reimbursement',
+        ipa: '/ˌriː.ɪmˈbɜːs.mənt/',
+        pos: 'n',
+        topic: 'Business & Finance',
+        meaning: 'sự hoàn trả chi phí (công tác)',
+        usage: 'Collocation: claim for reimbursement, offer tuition reimbursement.',
+        example: 'Please keep all receipts and submit them with your claim for reimbursement.'
+      },
+      {
+        word: 'observance',
+        ipa: '/əbˈzɜː.vəns/',
+        pos: 'n',
+        topic: 'Office & Administration',
+        meaning: 'sự tuân thủ; sự kỷ niệm (ngày lễ)',
+        usage: 'Cụm cố định: in observance of + Holiday (nhân dịp kỷ niệm ngày lễ...).',
+        example: 'Downtown stores will be closed on Monday in observance of Independence Day.'
+      },
+      {
+        word: 'speculate',
+        ipa: '/ˈspek.jə.leɪt/',
+        pos: 'v',
+        topic: 'Marketing & Sales',
+        meaning: 'suy đoán, phỏng đoán',
+        usage: 'Xuất hiện trong Part 6 (câu 132): speculate that + Clause.',
+        example: 'Many consumers are already speculating that it will be a sequel to the popular series.'
+      }
+    ];
+
+    // Reading Questions Bank (Part 5 & Part 6 from User's Material)
+    const READING_QUESTIONS = [
+      {
+        id: 'r1',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Từ loại',
+        question: 'Several samples of office uniforms will be on display in the lobby for the _____ of the week.',
+        translation: 'Một vài mẫu đồng phục văn phòng sẽ được trưng bày ở sảnh trong phần còn lại của tuần.',
+        options: ['remaining', 'remainder', 'remained', 'remain'],
+        optTrans: ['(adj) còn lại', '(n) phần còn lại', '(v-ed) đã còn lại', '(v) còn lại'],
+        correct: 1,
+        explanation: 'Vị trí chỗ trống đứng sau mạo từ "the" và trước giới từ "of" (the + N + of). Do đó cần danh từ "remainder" (phần còn lại). Cụm cố định: for the remainder of the week.'
+      },
+      {
+        id: 'r2',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Từ loại',
+        question: 'Safety experts stress that _____ inspections of the hospital facilities will ensure safety and proper functioning.',
+        translation: 'Các chuyên gia an toàn nhấn mạnh rằng việc kiểm tra thường xuyên các cơ sở vật chất bệnh viện sẽ đảm bảo an toàn và vận hành tốt.',
+        options: ['frequent', 'frequency', 'frequents', 'frequently'],
+        optTrans: ['(adj) thường xuyên', '(n) tần suất', '(v-s) lui tới', '(adv) một cách thường xuyên'],
+        correct: 0,
+        explanation: 'Chỗ trống đứng ngay trước danh từ số nhiều "inspections" để bổ nghĩa cho danh từ này -> cần một Tính từ (Adj). Chọn (A) frequent.'
+      },
+      {
+        id: 'r3',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Trạng từ',
+        question: 'The president of Alliance Investment Co. _____ announced the cancellation of its plan to expand its operation in Japan.',
+        translation: 'Chủ tịch của công ty Alliance Investment đã thông báo một cách đầy tiếc nuối về việc hủy bỏ kế hoạch mở rộng hoạt động tại Nhật Bản.',
+        options: ['regretfully', 'regretful', 'regretting', 'regretted'],
+        optTrans: ['(adv) một cách tiếc nuối', '(adj) hối tiếc', '(v-ing) đang tiếc nuối', '(v-ed) đã tiếc nuối'],
+        correct: 0,
+        explanation: 'Chỗ trống đứng giữa chủ ngữ và động từ chính chia thì quá khứ "announced". Cần Trạng từ (Adv) để bổ nghĩa cho động từ "announced" -> chọn (A) regretfully.'
+      },
+      {
+        id: 'r4',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Đại từ',
+        question: 'The committee informed Mr. Yamamoto that _____ application cannot be accepted because he didn’t submit the required documents.',
+        translation: 'Ủy ban đã thông báo cho ông Yamamoto rằng đơn đăng ký của ông ấy không thể được chấp nhận vì ông ấy chưa nộp các tài liệu bắt buộc.',
+        options: ['he', 'himself', 'his', 'him'],
+        optTrans: ['(đại từ chủ ngữ) anh ấy', '(đại từ phản thân) chính anh ấy', '(tính từ sở hữu) của anh ấy', '(đại từ tân ngữ) anh ấy'],
+        correct: 2,
+        explanation: 'Đứng ngay trước danh từ "application" bắt buộc phải là Tính từ sở hữu -> chọn (C) his.'
+      },
+      {
+        id: 'r5',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Danh từ số nhiều',
+        question: 'World Travel Co. is currently offering all new _____ two free round-trip airline tickets.',
+        translation: 'Công ty World Travel hiện đang tặng tất cả các khách hàng mới hai vé máy bay khứ hồi miễn phí.',
+        options: ['client', 'customer', 'patron', 'clients'],
+        optTrans: ['(n số ít) khách hàng', '(n số ít) khách hàng', '(n số ít) khách quen', '(n số nhiều) các khách hàng'],
+        correct: 3,
+        explanation: 'Sau lượng từ "all" (tất cả), danh từ đếm được bắt buộc ở dạng số nhiều. Chỉ có (D) clients là danh từ số nhiều.'
+      },
+      {
+        id: 'r6',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Thể giả định',
+        question: 'The system engineer has requested that the existing computer system _____ as soon as possible.',
+        translation: 'Kỹ sư hệ thống đã yêu cầu rằng hệ thống máy tính hiện tại phải được nâng cấp càng sớm càng tốt.',
+        options: ['upgrades', 'is upgraded', 'be upgraded', 'upgraded'],
+        optTrans: ['(v-s) nâng cấp', '(bị động hiện tại) được nâng cấp', '(bị động giả định) được nâng cấp', '(v-ed) đã nâng cấp'],
+        correct: 2,
+        explanation: 'Bẫy Thể giả định (Subjunctive): Sau "requested that + S", động từ luôn ở dạng nguyên mẫu (Vo hoặc bị động be + V3). Hệ thống được nâng cấp (bị động) -> chọn (C) be upgraded.'
+      },
+      {
+        id: 'r7',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Liên từ / Giới từ',
+        question: 'We are sorry to inform you that the processing of your order will be delayed _____ a problem beyond our control.',
+        translation: 'Chúng tôi rất tiếc phải thông báo rằng việc xử lý đơn hàng của bạn sẽ bị chậm trễ do một sự cố nằm ngoài tầm kiểm soát của chúng tôi.',
+        options: ['because', 'while', 'so', 'due to'],
+        optTrans: ['(liên từ) bởi vì + mệnh đề', '(liên từ) trong khi', '(liên từ) vì vậy', '(giới từ) do, bởi vì + cụm danh từ'],
+        correct: 3,
+        explanation: 'Sau chỗ trống là một cụm danh từ "a problem beyond our control" (không có động từ chia thì) -> phải dùng Giới từ "due to". Loại "because" vì because cần một mệnh đề (S + V).'
+      },
+      {
+        id: 'r8',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Giới từ thời gian',
+        question: 'All requests for office supplies should be _____ to Mr. Park by noon.',
+        translation: 'Tất cả yêu cầu về văn phòng phẩm nên được nộp cho ông Park trước buổi trưa.',
+        options: ['submitting', 'submit', 'submitted', 'submission'],
+        optTrans: ['(v-ing) đang nộp', '(v) nộp', '(v3/ed) được nộp', '(n) sự đệ trình'],
+        correct: 2,
+        explanation: 'Chủ ngữ "All requests" (tất cả các yêu cầu) là vật chịu tác động nên dùng câu bị động với động từ khiếm khuyết: should + be + V3/ed -> chọn (C) submitted.'
+      },
+      {
+        id: 'r9',
+        category: 'PART5_VOCAB',
+        partLabel: 'Part 5 - Từ vựng & Collocation',
+        question: 'Downtown stores will be closed on Monday in _____ of Independence Day.',
+        translation: 'Các cửa hàng ở trung tâm thành phố sẽ đóng cửa vào thứ Hai nhân dịp kỷ niệm Ngày Độc lập.',
+        options: ['observe', 'observer', 'observing', 'observance'],
+        optTrans: ['(v) quan sát, tuân thủ', '(n) người quan sát', '(v-ing) đang quan sát', '(n) sự kỷ niệm, tuân thủ'],
+        correct: 3,
+        explanation: 'Cụm từ cố định (Collocation) rất hay gặp trong TOEIC: "in observance of + [Ngày lễ]" = nhân dịp kỷ niệm ngày lễ gì.'
+      },
+      {
+        id: 'r10',
+        category: 'PART5_VOCAB',
+        partLabel: 'Part 5 - Từ vựng & Giới từ',
+        question: 'Should you need any technical assistance with the computer system, please notify technical support staff in a _____ manner.',
+        translation: 'Nếu bạn cần bất kỳ sự hỗ trợ kỹ thuật nào với hệ thống máy tính, vui lòng thông báo cho nhân viên hỗ trợ kỹ thuật một cách kịp thời.',
+        options: ['time', 'timely', 'timing', 'times'],
+        optTrans: ['(n) thời gian', '(adj) kịp thời, đúng lúc', '(n) sự canh thời gian', '(n) số lần'],
+        correct: 1,
+        explanation: 'Cụm từ cố định: "in a timely manner" (một cách kịp thời). Lưu ý "timely" kết thúc bằng -ly nhưng là Tính từ.'
+      },
+      {
+        id: 'r11',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - Đại từ chỉ định',
+        question: 'Priority will be given to _____ who do not have any previous experience in this field.',
+        translation: 'Sự ưu tiên sẽ được dành cho những người mà chưa có bất kỳ kinh nghiệm trước đó nào trong lĩnh vực này.',
+        options: ['they', 'those', 'him', 'that'],
+        optTrans: ['(đại từ) họ', '(đại từ) những người mà', '(đại từ tân ngữ) anh ấy', '(đại từ) người đó/cái đó'],
+        correct: 1,
+        explanation: 'Cấu trúc chuẩn TOEIC: "those who + V (số nhiều)" = những người mà... (động từ "do not have" chia số nhiều nên dùng "those").'
+      },
+      {
+        id: 'r12',
+        category: 'PART5_GRAMMAR',
+        partLabel: 'Part 5 - So sánh',
+        question: 'The admission fee for the new art museum is _____ more expensive than we expected.',
+        translation: 'Phí vào cửa bảo tàng nghệ thuật mới đắt hơn nhiều so với chúng tôi dự kiến.',
+        options: ['far', 'well', 'quite', 'pretty'],
+        optTrans: ['(adv nhấn mạnh so sánh hơn) nhiều, bỏ xa', '(adv) tốt', '(adv) khá', '(adv) khá'],
+        correct: 0,
+        explanation: 'Để nhấn mạnh cho tính từ so sánh hơn ("more expensive"), ta dùng các từ như: much, far, even, significantly. Chọn (A) far.'
+      },
+      // PART 6 PASSAGE (Toda Entertainment - Questions 131-134 from user's image)
+      {
+        id: 'r13',
+        category: 'PART6',
+        partLabel: 'Part 6 - Câu 131 (Đoạn văn Toda Entertainment)',
+        passageTitle: 'Questions 131–134 refer to the following article:',
+        passageText: 'TOKYO (2 June)—Toda Entertainment announced this morning that it will be revealing its latest video game later this week. A preview of the game <strong>[131]</strong> a presentation from the developers will be broadcast on the company\'s Web site on Friday at 4:00 P.M. Japan Standard Time. Until now, no details have been revealed about the game. Many consumers are already <strong>[132]</strong> that it will be a sequel to the company\'s popular <em>Todashi Adventure</em> series. The first game in that series, released two years ago, was a <strong>[133]</strong> success for the company, selling over 400,000 copies in Japan. <strong>[134]</strong>.',
+        question: 'Blank [131]: A preview of the game _____ a presentation from the developers will be broadcast...',
+        translation: 'Bản xem trước của trò chơi cùng với bài thuyết trình từ các nhà phát triển sẽ được phát sóng...',
+        options: ['but', 'even though', 'how', 'as well as'],
+        optTrans: ['nhưng', 'mặc dù', 'như thế nào', 'cũng như / cùng với'],
+        correct: 3,
+        explanation: 'Chỗ trống nối hai cụm danh từ đồng đẳng: "A preview of the game" và "a presentation from the developers" -> dùng cụm liên từ "as well as" (cũng như, cùng với).'
+      },
+      {
+        id: 'r14',
+        category: 'PART6',
+        partLabel: 'Part 6 - Câu 132 (Đoạn văn Toda Entertainment)',
+        question: 'Blank [132]: Until now, no details have been revealed about the game. Many consumers are already _____ that it will be a sequel...',
+        translation: 'Cho đến nay, chưa có chi tiết nào được tiết lộ. Nhiều người tiêu dùng đã suy đoán rằng đó sẽ là phần tiếp theo...',
+        options: ['confirming', 'speculating', 'requesting', 'analyzing'],
+        optTrans: ['xác nhận', 'suy đoán, phỏng đoán', 'yêu cầu', 'phân tích'],
+        correct: 1,
+        explanation: 'Câu trước nói "chưa có chi tiết nào được tiết lộ" (no details have been revealed), nên người tiêu dùng chỉ có thể "suy đoán" (speculating) về nội dung game mới.'
+      },
+      {
+        id: 'r15',
+        category: 'PART6',
+        partLabel: 'Part 6 - Câu 133 (Đoạn văn Toda Entertainment)',
+        question: 'Blank [133]: The first game in that series, released two years ago, was a _____ success for the company...',
+        translation: 'Trò chơi đầu tiên trong loạt game đó, phát hành hai năm trước, là một thành công đáng kể cho công ty...',
+        options: ['remarkable', 'remarkably', 'remarking', 'remark'],
+        optTrans: ['(adj) đáng kể, xuất sắc', '(adv) một cách đáng kể', '(v-ing) nhận xét', '(n/v) lời nhận xét'],
+        correct: 0,
+        explanation: 'Giữa mạo từ "a" và danh từ "success" cần một Tính từ bổ nghĩa -> chọn (A) remarkable (một thành công vang dội/đáng kể).'
+      },
+      {
+        id: 'r16',
+        category: 'PART6',
+        partLabel: 'Part 6 - Câu 134 (Chèn câu - Toda Entertainment)',
+        question: 'Blank [134]: Chọn câu phù hợp nhất để kết thúc đoạn văn sau câu "...selling over 400,000 copies in Japan."',
+        translation: 'Trò chơi đầu tiên bán được hơn 400.000 bản tại Nhật Bản. [Câu tiếp theo]',
+        options: [
+          'The company was not able to meet this goal.',
+          'Toda Entertainment will announce its new CEO next week.',
+          'Its worldwide sales were double that number.',
+          'Consumers can now purchase it for the first time.'
+        ],
+        optTrans: [
+          'Công ty đã không thể đạt được mục tiêu này.',
+          'Toda Entertainment sẽ công bố CEO mới vào tuần tới.',
+          'Doanh số toàn cầu của nó cao gấp đôi con số đó.',
+          'Người tiêu dùng hiện có thể mua nó lần đầu tiên.'
+        ],
+        correct: 2,
+        explanation: 'Câu liền trước nhắc tới con số "400,000 copies in Japan" (doanh số tại Nhật). Câu (C) nối tiếp mạch văn cực kỳ logic với cụm "double that number" (gấp đôi con số 400.000 bản đó trên toàn thế giới).'
+      }
+    ];
+
+    // Listening Passages Bank (Part 3 & Part 4 from User's Material)
+    const LISTENING_PASSAGES = [
+      {
+        id: 'l1',
+        part: 'Part 3 - Conversation (Hội thoại 2 người)',
+        title: 'Cập nhật Ứng dụng Di động Cửa hàng Thời trang',
+        tip: 'Gạch keyword trong câu hỏi trước khi nghe: (1) Why calling / problem? (2) What will the man do by the end of the day?',
+        transcript: `Man: Hello, Ms. Watanabe. This is Hassan. I'm returning your call. You asked if I could update the mobile app I built for your clothing store?
+Woman: Yes, that's right. Customers using our app have increased by over 500 percent this year.
+Man: That's fantastic!
+Woman: Yes, but now it gets very slow when too many people use it at the same time. I'd like you to update it to support more users.
+Man: I'm sure I could change the app's code to handle more users, but it'll take some time. Let me look into it, and by the end of the day I'll let you know how long it'll take.`,
+        translation: `Nam: Xin chào cô Watanabe. Tôi là Hassan. Tôi gọi lại cho cô đây. Cô đã hỏi liệu tôi có thể cập nhật ứng dụng di động mà tôi đã làm cho cửa hàng quần áo của cô phải không?
+Nữ: Vâng, đúng vậy. Khách hàng sử dụng ứng dụng của chúng tôi đã tăng hơn 500% trong năm nay.
+Nam: Tuyệt vời quá!
+Nữ: Vâng, nhưng giờ ứng dụng chạy rất chậm khi có quá nhiều người dùng cùng lúc. Tôi muốn anh cập nhật nó để hỗ trợ nhiều người dùng hơn.
+Nam: Tôi chắc chắn có thể sửa mã ứng dụng để xử lý nhiều người dùng hơn, nhưng sẽ mất chút thời gian. Để tôi kiểm tra và cuối ngày hôm nay tôi sẽ báo cho cô biết mất bao lâu.`,
+        paraphraseNote: '• "Customers using our app have increased" → "An increase in customers"\n• "let you know how long it\'ll take" → "Provide a time estimate"',
+        questions: [
+          {
+            q: '1. Why does the woman want to update the mobile application?',
+            options: [
+              '(A) She wants to add a new payment method.',
+              '(B) There has been an increase in customers.',
+              '(C) The current design looks outdated.',
+              '(D) Competitors launched a similar app.'
+            ],
+            correct: 1
+          },
+          {
+            q: '2. What does the man say he will do by the end of the day?',
+            options: [
+              '(A) Send a department memo',
+              '(B) Review some job applications',
+              '(C) Research some competitors',
+              '(D) Provide a time estimate'
+            ],
+            correct: 3
+          }
+        ]
+      },
+      {
+        id: 'l2',
+        part: 'Part 4 - Talk (Thông báo nội bộ)',
+        title: 'Thông báo Sửa chữa Đường ống tại Kelson Pharmaceuticals',
+        tip: 'Tập trung nghe: Ai đang nói (chức vụ), sự cố gì xảy ra ở sảnh (lobby) và họ chuẩn bị sẵn thứ gì cho nhân viên.',
+        transcript: `Speaker: Hi, everyone. I'm Stephen Anderson, the head of maintenance here at Kelson Pharmaceuticals. Yesterday evening, a pipe in the lobby broke, causing some flooding and water damage to the floor. Starting today, we'll have some workers here fixing the pipes and replacing the flooring. They may need to turn off the water during the repairs—but only for a few minutes at a time. We have bottled water on hand in the break room for everyone to use.`,
+        translation: `Người nói: Xin chào mọi người. Tôi là Stephen Anderson, trưởng bộ phận bảo trì tại Kelson Pharmaceuticals. Tối qua, một đường ống ở sảnh đã bị vỡ, gây ngập nước và làm hỏng sàn nhà. Bắt đầu từ hôm nay, chúng tôi sẽ có thợ đến sửa đường ống và thay sàn. Họ có thể cần khóa nước trong quá trình sửa chữa — nhưng mỗi lần chỉ vài phút thôi. Chúng tôi đã chuẩn bị sẵn nước đóng chai trong phòng nghỉ để mọi người sử dụng.`,
+        paraphraseNote: '• "head of maintenance" → "Maintenance supervisor"\n• "fixing the pipes and replacing the flooring" → "Repairing building damage"',
+        questions: [
+          {
+            q: '1. Who most likely is the speaker?',
+            options: [
+              '(A) A maintenance supervisor',
+              '(B) A pharmaceutical researcher',
+              '(C) A security officer',
+              '(D) An interior designer'
+            ],
+            correct: 0
+          },
+          {
+            q: '2. What problem occurred yesterday evening?',
+            options: [
+              '(A) The power went out in the lobby.',
+              '(B) A water pipe broke and damaged the floor.',
+              '(C) The break room was locked.',
+              '(D) Delivery trucks arrived late.'
+            ],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: 'l3',
+        part: 'Part 4 - Talk (Buổi giới thiệu khóa học)',
+        title: 'Khóa học Kỹ thuật Ô tô tại Học viện Madox',
+        tip: 'Chú ý câu hỏi so sánh: Khóa học năm nay khác năm ngoái thế nào? (3 tháng thay vì 6 tháng -> Shorter) và Hành động tiếp theo.',
+        transcript: `Speaker: Welcome to today's information session about studying automotive technology at Madox Technical Institute. At Madox Technical, you'll receive the best car and truck repair training in the industry. We provide hands-on experience in real auto repair shops, which is a major advantage when applying for jobs. Before we start, I see most of you have a printout of last year's course description. The upcoming session will only last three months, not six, so you can complete the course in less time for the same price. Now, let's discuss the enrollment details you'll need in order to register.`,
+        translation: `Người nói: Chào mừng đến với buổi giới thiệu hôm nay về ngành công nghệ ô tô tại Học viện Kỹ thuật Madox. Tại Madox, bạn sẽ nhận được chương trình đào tạo sửa chữa ô tô và xe tải tốt nhất trong ngành. Chúng tôi cung cấp kinh nghiệm thực hành tại các xưởng sửa chữa thực tế, đây là lợi thế lớn khi xin việc. Trước khi bắt đầu, tôi thấy hầu hết các bạn đang cầm bản in mô tả khóa học năm ngoái. Khóa sắp tới sẽ chỉ kéo dài 3 tháng chứ không phải 6 tháng, vì vậy bạn có thể hoàn thành khóa học trong thời gian ngắn hơn với cùng mức học phí. Bây giờ, hãy cùng thảo luận về chi tiết ghi danh bạn cần để đăng ký.`,
+        paraphraseNote: '• "car and truck repair" → "Automotive repair"\n• "only last three months, not six" → "It will be shorter"\n• "enrollment details" → "Enrollment process"',
+        questions: [
+          {
+            q: '1. What is the main topic of the course?',
+            options: [
+              '(A) Computer programming',
+              '(B) Factory management',
+              '(C) Automotive repair',
+              '(D) Mobile phone sales'
+            ],
+            correct: 2
+          },
+          {
+            q: '2. How is this year\'s course different from last year\'s?',
+            options: [
+              '(A) It will be shorter.',
+              '(B) It will be more expensive.',
+              '(C) It will be offered in the evening.',
+              '(D) It will be taught by a new instructor.'
+            ],
+            correct: 0
+          },
+          {
+            q: '3. What will the speaker do next?',
+            options: [
+              '(A) Distribute a course catalog',
+              '(B) Process admissions payments',
+              '(C) Assign student ID numbers',
+              '(D) Discuss the enrollment process'
+            ],
+            correct: 3
+          }
+        ]
+      }
+    ];
+
+    // Writing Tasks (Passive Transformation from Lesson 2 & TOEIC Sentence Building)
+    const WRITING_TASKS = [
+      {
+        id: 'w1',
+        type: 'Biến đổi Câu Bị động (Trích Bài 2)',
+        prompt: 'Chuyển câu chủ động sau sang câu bị động chuẩn TOEIC: "The accounting department must receive all financial reports by Friday."',
+        hint: 'Gợi ý: Đưa "All financial reports" lên làm chủ ngữ + must be + V3...',
+        requiredKeywords: ['all financial reports', 'must be received'],
+        sampleAnswer: 'All financial reports must be received by the accounting department by Friday.',
+        note: 'Cấu trúc bị động động từ khiếm khuyết: S + must be + V3/ed.'
+      },
+      {
+        id: 'w2',
+        type: 'Biến đổi Thể Giả định (Subjunctive - Bài 2)',
+        prompt: 'Viết lại câu dùng cấu trúc "request that + S + be + V3": Yêu cầu hệ thống máy tính hiện tại được nâng cấp sớm nhất có thể.',
+        hint: 'Từ khóa bắt buộc: requested that, computer system, be upgraded, as soon as possible',
+        requiredKeywords: ['requested that', 'be upgraded'],
+        sampleAnswer: 'The system engineer has requested that the existing computer system be upgraded as soon as possible.',
+        note: 'Lưu ý dùng nguyên mẫu "be upgraded", không chia "is upgraded" hay "was upgraded".'
+      },
+      {
+        id: 'w3',
+        type: 'TOEIC Writing - Viết câu với Từ khóa (Part 1-2)',
+        prompt: 'Viết một câu hoàn chỉnh theo văn phong email công sở sử dụng cụm từ "by the end of" và "submit".',
+        hint: 'Ví dụ ngữ cảnh: Yêu cầu nhân viên nộp báo cáo chi phí hoặc bảng chấm công trước cuối tuần/tháng.',
+        requiredKeywords: ['submit', 'by the end of'],
+        sampleAnswer: 'All employees are required to submit their monthly expense reports by the end of the week.',
+        note: '"By the end of" dùng để chỉ hạn chót (deadline) trước khi khoảng thời gian đó kết thúc.'
+      },
+      {
+        id: 'w4',
+        type: 'TOEIC Writing - Phản hồi Khách hàng (Part 3)',
+        prompt: 'Viết 1–2 câu xin lỗi khách hàng vì đơn hàng bị trễ do sự cố ngoài tầm kiểm soát, sử dụng "inform" và "due to".',
+        hint: 'Áp dụng mẫu câu từ Bài 6 trong tài liệu của bạn.',
+        requiredKeywords: ['inform', 'due to'],
+        sampleAnswer: 'We regret to inform you that the processing of your order will be delayed due to a problem beyond our control.',
+        note: 'Sau "due to" là một cụm danh từ (a problem beyond our control).'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      USERS: 'toeic750_users_v1',
+      SESSION: 'toeic750_current_session_v1',
+      PROGRESS: 'toeic750_user_progress_v1'
+    };
+
+    // Default admin account
+    const DEFAULT_USERS = [
+      { id: 'admin', password: '123456', name: 'Học viên TOEIC 750+', role: 'Admin' }
+    ];
+
+    let users = [];
+    let currentUser = null;
+    let userProgress = {
+      readingDone: 0,
+      readingCorrect: 0,
+      masteredVocab: [],
+      listeningDone: [],
+      writingDone: []
+    };
+
+    // UI Runtime State
+    let activeLessonIndex = 0;
+    let vocabMode = 'list';
+    let filteredVocab = [...VOCAB_DATA];
+    let currentFlashcardIndex = 0;
+    let readingAnswers = {};
+    let readingSubmitted = false;
+    let readingTimerInterval = null;
+    let readingSeconds = 0;
+    let speechRate = 1.0;
+
+    // =========================================================================
+    // 3. UI HELPERS (TOAST & CONFIRM MODAL - NO ALERT/CONFIRM)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 text-white border-slate-700',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info',
+        warning: 'fa-triangle-exclamation'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span class="flex-1 leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const okBtn = document.getElementById('confirm-ok-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION & USER ACCOUNTS LOGIC
+    // =========================================================================
+    function initAuth() {
+      try {
+        const storedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+        users = storedUsers ? JSON.parse(storedUsers) : [...DEFAULT_USERS];
+        if (!Array.isArray(users) || users.length === 0) {
+          users = [...DEFAULT_USERS];
+        }
+        saveUsers();
+
+        const savedSessionId = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (savedSessionId) {
+          const found = users.find(u => u.id === savedSessionId);
+          if (found) {
+            loginSuccess(found, true);
+            return;
+          }
+        }
+      } catch (e) {
+        users = [...DEFAULT_USERS];
+      }
+      showLoginScreen();
+    }
+
+    function saveUsers() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function loadUserProgress(userId) {
+      try {
+        const allProgress = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}');
+        userProgress = allProgress[userId] || {
+          readingDone: 0,
+          readingCorrect: 0,
+          masteredVocab: [],
+          listeningDone: [],
+          writingDone: []
+        };
+      } catch (e) {
+        userProgress = { readingDone: 0, readingCorrect: 0, masteredVocab: [], listeningDone: [], writingDone: [] };
+      }
+    }
+
+    function saveUserProgress() {
+      if (!currentUser) return;
+      try {
+        const allProgress = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || '{}');
+        allProgress[currentUser.id] = userProgress;
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(allProgress));
+        updateDashboardStats();
+      } catch (e) {
+        console.error('Error saving progress', e);
+      }
+    }
+
+    function showLoginScreen() {
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      stopReadingTimer();
+    }
+
+    function loginSuccess(user, silent = false) {
+      currentUser = user;
+      localStorage.setItem(STORAGE_KEYS.SESSION, user.id);
+      loadUserProgress(user.id);
+
+      // Update UI user labels
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('sidebar-user-id').textContent = `ID: ${user.id}`;
+      document.getElementById('mobile-user-badge').textContent = `ID: ${user.id}`;
+      document.getElementById('dash-welcome-name').textContent = user.name;
+      document.getElementById('pwd-current-id').textContent = user.id;
+      document.getElementById('user-avatar-initials').textContent = user.id.slice(0, 2).toUpperCase();
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      if (!silent) {
+        showToast(`Chào mừng ${user.name} (${user.id}) đăng nhập thành công!`, 'success');
+      }
+
+      // Initialize all views
+      updateDashboardStats();
+      renderGrammarLessons();
+      renderVocab();
+      renderReadingQuiz();
+      renderListeningPassages();
+      renderWritingTasks();
+      renderAccountsTable();
+      switchTab('dashboard');
+    }
+
+    // Login Form Submit
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const idInput = document.getElementById('login-id').value.trim();
+      const pwdInput = document.getElementById('login-password').value;
+
+      const matched = users.find(u => u.id === idInput && u.password === pwdInput);
+      if (matched) {
+        document.getElementById('login-password').value = '';
+        loginSuccess(matched);
+      } else {
+        showToast('Sai ID đăng nhập hoặc Mật khẩu! Vui lòng kiểm tra lại.', 'error');
+      }
+    });
+
+    // Toggle Password Visibility on Login
+    document.getElementById('toggle-login-pwd').addEventListener('click', function () {
+      const pwdField = document.getElementById('login-password');
+      const icon = this.querySelector('i');
+      if (pwdField.type === 'password') {
+        pwdField.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        pwdField.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+
+    // Logout
+    document.getElementById('logout-btn').addEventListener('click', function () {
+      showConfirm('Đăng xuất', 'Bạn có muốn đăng xuất khỏi phiên học hiện tại không?', () => {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        currentUser = null;
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        showLoginScreen();
+        showToast('Đã đăng xuất an toàn.', 'info');
+      });
+    });
+
+    // Add New Account Form
+    document.getElementById('add-account-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('new-acc-name').value.trim();
+      const id = document.getElementById('new-acc-id').value.trim();
+      const password = document.getElementById('new-acc-pwd').value;
+
+      if (!name || !id || !password) return;
+      if (/\s/.test(id)) {
+        showToast('ID đăng nhập không được chứa khoảng trắng!', 'warning');
+        return;
+      }
+      if (users.some(u => u.id.toLowerCase() === id.toLowerCase())) {
+        showToast(`ID "${id}" đã tồn tại! Vui lòng chọn ID khác.`, 'error');
+        return;
+      }
+
+      users.push({ id, password, name, role: 'Học viên' });
+      saveUsers();
+      renderAccountsTable();
+      this.reset();
+      showToast(`Đã tạo tài khoản mới thành công (ID: ${id})!`, 'success');
+    });
+
+    // Change Password Form
+    document.getElementById('change-pwd-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const oldPwd = document.getElementById('old-pwd-input').value;
+      const newPwd = document.getElementById('new-pwd-input').value;
+      const confirmPwd = document.getElementById('confirm-pwd-input').value;
+
+      if (oldPwd !== currentUser.password) {
+        showToast('Mật khẩu hiện tại không chính xác!', 'error');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        showToast('Mật khẩu mới xác nhận không khớp!', 'warning');
+        return;
+      }
+
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) {
+        users[idx].password = newPwd;
+        currentUser.password = newPwd;
+        saveUsers();
+        renderAccountsTable();
+        this.reset();
+        showToast('Đã cập nhật mật khẩu mới thành công!', 'success');
+      }
+    });
+
+    function renderAccountsTable() {
+      const tbody = document.getElementById('accounts-table-body');
+      document.getElementById('total-accounts-badge').textContent = `${users.length} tài khoản`;
+      tbody.innerHTML = users.map(u => {
+        const isCurrent = currentUser && u.id === currentUser.id;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-6 font-mono font-bold text-indigo-700">${u.id} ${isCurrent ? '<span class="ml-1.5 px-2 py-0.5 text-[10px] bg-emerald-100 text-emerald-700 rounded-full font-sans">Đang dùng</span>' : ''}</td>
+            <td class="py-3.5 px-6 font-semibold text-slate-800">${u.name}</td>
+            <td class="py-3.5 px-6 font-mono text-slate-500">${'•'.repeat(u.password.length)} <span class="text-xs text-slate-400">(${u.password})</span></td>
+            <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${u.role}</span></td>
+            <td class="py-3.5 px-6 text-right">
+              ${u.id === 'admin' || isCurrent
+                ? '<span class="text-xs text-slate-400 italic">Mặc định / Đang hoạt động</span>'
+                : `<button onclick="deleteAccount('${u.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition"><i class="fa-solid fa-trash-can mr-1"></i> Xóa</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteAccount(targetId) {
+      showConfirm('Xóa tài khoản', `Bạn có chắc chắn muốn xóa tài khoản "${targetId}"?`, () => {
+        users = users.filter(u => u.id !== targetId);
+        saveUsers();
+        renderAccountsTable();
+        showToast(`Đã xóa tài khoản ${targetId}.`, 'info');
+      });
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & DASHBOARD STATS
+    // =========================================================================
+    function switchTab(tabName) {
+      // Hide all panels
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      // Update sidebar buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+        }
+      });
+
+      // Start/Stop timer for reading tab
+      if (tabName === 'reading' && !readingSubmitted) {
+        startReadingTimer();
+      } else {
+        stopReadingTimer();
+      }
+
+      // Close mobile sidebar if open
+      closeMobileSidebar();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    backdrop.addEventListener('click', closeMobileSidebar);
+
+    function updateDashboardStats() {
+      document.getElementById('stat-reading-done').textContent = `${userProgress.readingDone} câu`;
+      const acc = userProgress.readingDone > 0
+        ? Math.round((userProgress.readingCorrect / userProgress.readingDone) * 100)
+        : 0;
+      document.getElementById('stat-reading-acc').textContent = `Tỷ lệ đúng: ${acc}%`;
+      document.getElementById('stat-vocab-mastered').textContent = `${userProgress.masteredVocab.length} / ${VOCAB_DATA.length}`;
+      document.getElementById('stat-listening-done').textContent = `${userProgress.listeningDone.length} / ${LISTENING_PASSAGES.length}`;
+      document.getElementById('stat-writing-done').textContent = `${userProgress.writingDone.length} / ${WRITING_TASKS.length}`;
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: GRAMMAR LESSONS RENDERER
+    // =========================================================================
+    function renderGrammarLessons() {
+      const tabsContainer = document.getElementById('grammar-lesson-tabs');
+      tabsContainer.innerHTML = GRAMMAR_LESSONS.map((lesson, idx) => `
+        <button onclick="selectGrammarLesson(${idx})"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold transition border ${idx === activeLessonIndex
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          ${lesson.title.split(':')[0]}
+        </button>
+      `).join('');
+
+      const lesson = GRAMMAR_LESSONS[activeLessonIndex];
+      const contentDiv = document.getElementById('grammar-lesson-content');
+      contentDiv.innerHTML = `
+        <div class="bg-gradient-to-r from-slate-900 to-indigo-950 p-6 sm:p-7 text-white">
+          <h2 class="text-xl sm:text-2xl font-extrabold">${lesson.title}</h2>
+          <p class="text-indigo-200 text-sm mt-1">${lesson.subtitle}</p>
+        </div>
+        <div class="p-6 sm:p-8 space-y-6">
+          ${lesson.sections.map(sec => `
+            <div class="space-y-3">
+              <h3 class="text-base font-extrabold text-indigo-900 flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-indigo-600 inline-block"></span>
+                <span>${sec.heading}</span>
+              </h3>
+              ${sec.formula ? `
+                <div class="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 font-mono text-xs sm:text-sm text-indigo-950 whitespace-pre-line font-semibold leading-relaxed">
+                  ${sec.formula}
+                </div>
+              ` : ''}
+              ${sec.points ? `
+                <ul class="space-y-2 text-sm text-slate-700 leading-relaxed pl-1">
+                  ${sec.points.map(pt => `<li class="flex items-start gap-2.5"><i class="fa-solid fa-angle-right text-indigo-500 mt-1 text-xs"></i><span>${pt}</span></li>`).join('')}
+                </ul>
+              ` : ''}
+              ${sec.examples ? `
+                <div class="grid grid-cols-1 gap-2.5 pt-1">
+                  ${sec.examples.map(ex => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <p class="text-sm font-semibold text-slate-900"><i class="fa-solid fa-quote-left text-indigo-400 mr-1.5 text-xs"></i>${ex.en}</p>
+                      <p class="text-xs text-slate-500 mt-1">${ex.vi}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+
+          <!-- Quick Practice Box -->
+          <div class="mt-6 p-5 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-200 text-amber-900 text-[11px] font-extrabold uppercase mb-2">Bài tập áp dụng nhanh</span>
+            <p class="text-sm font-bold text-slate-900 mb-3">${lesson.quickDrill.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${lesson.quickDrill.options.map((opt, oIdx) => `
+                <button onclick="checkGrammarDrill(${oIdx})" id="gdrill-opt-${oIdx}"
+                  class="text-left px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-sm font-medium transition">
+                  <span class="font-bold text-indigo-600 mr-1.5">(${String.fromCharCode(65 + oIdx)})</span> ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <div id="gdrill-feedback" class="hidden mt-3 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectGrammarLesson(idx) {
+      activeLessonIndex = idx;
+      renderGrammarLessons();
+    }
+
+    function checkGrammarDrill(selectedIdx) {
+      const drill = GRAMMAR_LESSONS[activeLessonIndex].quickDrill;
+      const feedback = document.getElementById('gdrill-feedback');
+      feedback.classList.remove('hidden');
+
+      drill.options.forEach((_, idx) => {
+        const btn = document.getElementById(`gdrill-opt-${idx}`);
+        btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        if (idx === drill.correct) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'font-bold');
+        } else if (idx === selectedIdx) {
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      if (selectedIdx === drill.correct) {
+        feedback.className = 'mt-3 p-3.5 rounded-xl text-xs leading-relaxed bg-emerald-100 text-emerald-950 border border-emerald-300';
+        feedback.innerHTML = `<strong><i class="fa-solid fa-circle-check mr-1"></i> Chính xác!</strong> ${drill.explanation}`;
+      } else {
+        feedback.className = 'mt-3 p-3.5 rounded-xl text-xs leading-relaxed bg-rose-100 text-rose-950 border border-rose-300';
+        feedback.innerHTML = `<strong><i class="fa-solid fa-circle-xmark mr-1"></i> Chưa chính xác.</strong> ${drill.explanation}`;
+      }
+    }
+
+    // =========================================================================
+    // 7. MODULE 2: VOCABULARY & FLASHCARDS
+    // =========================================================================
+    function setVocabMode(mode) {
+      vocabMode = mode;
+      const listBtn = document.getElementById('vocab-mode-list-btn');
+      const cardBtn = document.getElementById('vocab-mode-card-btn');
+      const listView = document.getElementById('vocab-list-view');
+      const cardView = document.getElementById('vocab-flashcard-view');
+
+      if (mode === 'list') {
+        listBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+        cardBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        listView.classList.remove('hidden');
+        cardView.classList.add('hidden');
+      } else {
+        cardBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+        listBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        listView.classList.add('hidden');
+        cardView.classList.remove('hidden');
+        renderFlashcard();
+      }
+    }
+
+    function filterVocabData() {
+      const query = document.getElementById('vocab-search').value.toLowerCase().trim();
+      const topic = document.getElementById('vocab-topic-filter').value;
+
+      filteredVocab = VOCAB_DATA.filter(item => {
+        const matchTopic = topic === 'ALL' || item.topic === topic;
+        const matchQuery = !query ||
+          item.word.toLowerCase().includes(query) ||
+          item.meaning.toLowerCase().includes(query) ||
+          item.usage.toLowerCase().includes(query);
+        return matchTopic && matchQuery;
+      });
+      currentFlashcardIndex = 0;
+      renderVocab();
+    }
+
+    document.getElementById('vocab-search').addEventListener('input', filterVocabData);
+    document.getElementById('vocab-topic-filter').addEventListener('change', filterVocabData);
+
+    function renderVocab() {
+      const container = document.getElementById('vocab-list-view');
+      if (filteredVocab.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200 text-slate-500 text-sm">Không tìm thấy từ vựng phù hợp với bộ lọc.</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredVocab.map(item => {
+        const isMastered = userProgress.masteredVocab.includes(item.word);
+        return `
+          <div class="bg-white rounded-2xl p-5 border ${isMastered ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-lg font-extrabold text-indigo-950">${item.word}</h3>
+                    <span class="text-xs font-mono text-slate-500">${item.ipa}</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">(${item.pos})</span>
+                  </div>
+                  <p class="text-sm font-bold text-emerald-700 mt-1">${item.meaning}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="speakText('${item.word.replace(/'/g, "\\'")}')" title="Nghe phát âm"
+                    class="w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-volume-high text-xs"></i>
+                  </button>
+                  <button onclick="toggleMasterVocabByWord('${item.word.replace(/'/g, "\\'")}')" title="Đánh dấu đã thuộc"
+                    class="w-8 h-8 rounded-xl ${isMastered ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400 hover:text-emerald-600'} flex items-center justify-center transition">
+                    <i class="fa-solid fa-check text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Cách dùng & Bẫy:</strong> ${item.usage}
+              </div>
+              <p class="mt-2.5 text-xs italic text-slate-700">
+                <i class="fa-solid fa-book-bookmark text-indigo-400 mr-1"></i> "${item.example}"
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-400">${item.topic}</span>
+              ${isMastered ? '<span class="text-[11px] font-bold text-emerald-600"><i class="fa-solid fa-star mr-1"></i>Đã thuộc</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (vocabMode === 'flashcard') renderFlashcard();
+    }
+
+    function toggleMasterVocabByWord(word) {
+      const idx = userProgress.masteredVocab.indexOf(word);
+      if (idx === -1) {
+        userProgress.masteredVocab.push(word);
+        showToast(`Đã đánh dấu thuộc từ "${word}"`, 'success');
+      } else {
+        userProgress.masteredVocab.splice(idx, 1);
+      }
+      saveUserProgress();
+      renderVocab();
+    }
+
+    // Flashcard Controls
+    function renderFlashcard() {
+      if (filteredVocab.length === 0) return;
+      const item = filteredVocab[currentFlashcardIndex];
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      document.getElementById('fc-counter').textContent = `Thẻ ${currentFlashcardIndex + 1} / ${filteredVocab.length}`;
+      document.getElementById('fc-topic-badge').textContent = item.topic;
+      document.getElementById('fc-word').textContent = item.word;
+      document.getElementById('fc-ipa').textContent = item.ipa;
+      document.getElementById('fc-pos').textContent = `(${item.pos})`;
+      document.getElementById('fc-meaning').textContent = item.meaning;
+      document.getElementById('fc-usage').textContent = item.usage;
+      document.getElementById('fc-example').textContent = item.example;
+
+      const isMastered = userProgress.masteredVocab.includes(item.word);
+      const masterBtn = document.getElementById('fc-master-btn');
+      if (isMastered) {
+        masterBtn.className = 'flex-1 py-3 px-4 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm transition shadow-sm';
+        masterBtn.innerHTML = '<i class="fa-solid fa-star text-amber-400 mr-1.5"></i> Đã thuộc (Nhấn để bỏ)';
+      } else {
+        masterBtn.className = 'flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm';
+        masterBtn.innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Đánh dấu Đã thuộc';
+      }
+    }
+
+    function flipFlashcard() {
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+    }
+    function nextFlashcard() {
+      if (filteredVocab.length === 0) return;
+      currentFlashcardIndex = (currentFlashcardIndex + 1) % filteredVocab.length;
+      renderFlashcard();
+    }
+    function prevFlashcard() {
+      if (filteredVocab.length === 0) return;
+      currentFlashcardIndex = (currentFlashcardIndex - 1 + filteredVocab.length) % filteredVocab.length;
+      renderFlashcard();
+    }
+    function toggleMasterCurrentVocab() {
+      if (filteredVocab.length === 0) return;
+      toggleMasterVocabByWord(filteredVocab[currentFlashcardIndex].word);
+    }
+
+    // =========================================================================
+    // 8. MODULE 3: READING PRACTICE (PART 5 & PART 6)
+    // =========================================================================
+    function startReadingTimer() {
+      if (readingTimerInterval) return;
+      readingTimerInterval = setInterval(() => {
+        readingSeconds++;
+        const mins = String(Math.floor(readingSeconds / 60)).padStart(2, '0');
+        const secs = String(readingSeconds % 60).padStart(2, '0');
+        document.getElementById('reading-timer').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopReadingTimer() {
+      if (readingTimerInterval) {
+        clearInterval(readingTimerInterval);
+        readingTimerInterval = null;
+      }
+    }
+
+    function getFilteredReadingQuestions() {
+      const filter = document.getElementById('reading-filter').value;
+      if (filter === 'ALL') return READING_QUESTIONS;
+      return READING_QUESTIONS.filter(q => q.category === filter);
+    }
+
+    function renderReadingQuiz() {
+      const questions = getFilteredReadingQuestions();
+      const container = document.getElementById('reading-questions-container');
+
+      container.innerHTML = questions.map((item, idx) => {
+        const userChoice = readingAnswers[item.id];
+        return `
+          ${item.passageText ? `
+            <div class="bg-indigo-950 text-white p-6 rounded-3xl shadow-md border border-indigo-800">
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-800 text-indigo-200 text-xs font-bold mb-3">${item.passageTitle}</span>
+              <p class="text-sm sm:text-base leading-relaxed font-normal text-slate-100">${item.passageText}</p>
+            </div>
+          ` : ''}
+
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Câu ${idx + 1} • ${item.partLabel}</span>
+              ${readingSubmitted
+                ? (userChoice === item.correct
+                    ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold"><i class="fa-solid fa-check mr-1"></i>Đúng</span>'
+                    : '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold"><i class="fa-solid fa-xmark mr-1"></i>Sai</span>')
+                : ''}
+            </div>
+
+            <p class="text-base font-bold text-slate-900 leading-relaxed">${item.question}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${item.options.map((opt, oIdx) => {
+                let btnStyle = 'border-slate-200 bg-white hover:border-indigo-400 text-slate-800';
+                if (!readingSubmitted && userChoice === oIdx) {
+                  btnStyle = 'border-indigo-600 bg-indigo-50 text-indigo-950 ring-2 ring-indigo-600/20 font-bold';
+                } else if (readingSubmitted) {
+                  if (oIdx === item.correct) {
+                    btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+                  } else if (userChoice === oIdx && userChoice !== item.correct) {
+                    btnStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                  } else {
+                    btnStyle = 'border-slate-100 bg-slate-50 text-slate-400';
+                  }
+                }
+
+                return `
+                  <button type="button" ${readingSubmitted ? 'disabled' : ''} onclick="selectReadingOption('${item.id}', ${oIdx})"
+                    class="text-left p-3.5 rounded-2xl border text-sm transition flex items-start justify-between gap-2 ${btnStyle}">
+                    <div>
+                      <span class="font-extrabold mr-1.5">(${String.fromCharCode(65 + oIdx)})</span>
+                      <span>${opt}</span>
+                      ${readingSubmitted ? `<span class="block text-xs text-slate-500 mt-1">${item.optTrans[oIdx]}</span>` : ''}
+                    </div>
+                    ${readingSubmitted && oIdx === item.correct ? '<i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${readingSubmitted ? `
+              <div class="mt-4 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs space-y-2 leading-relaxed">
+                <p class="text-slate-700"><strong><i class="fa-solid fa-language text-indigo-600 mr-1"></i> Dịch nghĩa câu:</strong> ${item.translation}</p>
+                <p class="text-indigo-950"><strong><i class="fa-solid fa-chalkboard-user text-indigo-600 mr-1"></i> Gia sư phân tích:</strong> ${item.explanation}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      updateReadingAnsweredCount();
+    }
+
+    function selectReadingOption(qId, optIdx) {
+      if (readingSubmitted) return;
+      readingAnswers[qId] = optIdx;
+      renderReadingQuiz();
+    }
+
+    function updateReadingAnsweredCount() {
+      const questions = getFilteredReadingQuestions();
+      const count = questions.filter(q => readingAnswers[q.id] !== undefined).length;
+      document.getElementById('reading-answered-count').textContent = `${count} / ${questions.length}`;
+    }
+
+    function submitReadingQuiz() {
+      const questions = getFilteredReadingQuestions();
+      const answeredCount = questions.filter(q => readingAnswers[q.id] !== undefined).length;
+      if (answeredCount === 0) {
+        showToast('Bạn chưa chọn đáp án nào! Hãy chọn ít nhất 1 câu trước khi nộp.', 'warning');
+        return;
+      }
+
+      readingSubmitted = true;
+      stopReadingTimer();
+
+      let correctCount = 0;
+      questions.forEach(q => {
+        if (readingAnswers[q.id] === q.correct) correctCount++;
+      });
+
+      // Save stats to user profile
+      userProgress.readingDone += answeredCount;
+      userProgress.readingCorrect += correctCount;
+      saveUserProgress();
+
+      document.getElementById('reading-score-banner').innerHTML =
+        `<strong class="text-emerald-700">Kết quả: Đúng ${correctCount} / ${questions.length} câu!</strong> Xem phân tích chi tiết bên dưới.`;
+      renderReadingQuiz();
+      showToast(`Hoàn thành! Bạn trả lời đúng ${correctCount}/${questions.length} câu.`, 'success');
+    }
+
+    function resetReadingQuiz() {
+      readingAnswers = {};
+      readingSubmitted = false;
+      readingSeconds = 0;
+      document.getElementById('reading-timer').textContent = '00:00';
+      document.getElementById('reading-score-banner').textContent = 'Nộp bài để xem chấm điểm và phân tích chi tiết từng đáp án.';
+      startReadingTimer();
+      renderReadingQuiz();
+      showToast('Đã làm mới bài luyện đọc.', 'info');
+    }
+
+    // =========================================================================
+    // 9. MODULE 4: LISTENING PRACTICE (WEB SPEECH API AUDIO)
+    // =========================================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt của bạn không hỗ trợ đọc giọng nói AI.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = speechRate;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function setSpeechRate(rate) {
+      speechRate = rate;
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        if (parseFloat(btn.dataset.rate) === rate) {
+          btn.className = 'rate-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm';
+        } else {
+          btn.className = 'rate-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
+        }
+      });
+      showToast(`Đã chỉnh tốc độ nghe: ${rate}x`, 'info');
+    }
+
+    function renderListeningPassages() {
+      const container = document.getElementById('listening-container');
+      container.innerHTML = LISTENING_PASSAGES.map((item, pIdx) => `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Audio Header -->
+          <div class="bg-slate-900 p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-xs font-bold">${item.part}</span>
+              <h2 class="text-lg font-extrabold mt-2">${item.title}</h2>
+              <p class="text-xs text-indigo-200 mt-1"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> ${item.tip}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="playListeningPassage(${pIdx})" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-lg transition">
+                <i class="fa-solid fa-play"></i> Phát Audio
+              </button>
+              <button onclick="stopSpeech()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+                <i class="fa-solid fa-stop"></i> Dừng
+              </button>
+            </div>
+          </div>
+
+          <!-- Questions -->
+          <div class="p-6 space-y-5">
+            ${item.questions.map((qObj, qIdx) => `
+              <div class="space-y-2.5">
+                <p class="text-sm font-bold text-slate-900">${qObj.q}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${qObj.options.map((opt, oIdx) => `
+                    <button onclick="checkListeningOption(${pIdx}, ${qIdx}, ${oIdx})" id="lopt-${pIdx}-${qIdx}-${oIdx}"
+                      class="text-left px-4 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-medium text-slate-800 transition">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+
+            <!-- Transcript Toggle -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="toggleListeningTranscript(${pIdx})" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-lines"></i> Xem / Ẩn Transcript, Dịch & Paraphrase
+              </button>
+            </div>
+
+            <div id="ltranscript-${pIdx}" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs leading-relaxed">
+              <div>
+                <p class="font-extrabold text-slate-900 uppercase mb-1">Transcript tiếng Anh:</p>
+                <p class="whitespace-pre-line text-slate-800 font-medium">${item.transcript}</p>
+              </div>
+              <div class="border-t border-slate-200 pt-2.5">
+                <p class="font-extrabold text-slate-900 uppercase mb-1">Bản dịch tiếng Việt:</p>
+                <p class="whitespace-pre-line text-slate-600">${item.translation}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950">
+                <p class="font-extrabold mb-1"><i class="fa-solid fa-arrows-left-right mr-1"></i> Keyword Paraphrasing (Bí kíp ăn điểm):</p>
+                <p class="whitespace-pre-line font-semibold">${item.paraphraseNote}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function playListeningPassage(pIdx) {
+      const passage = LISTENING_PASSAGES[pIdx];
+      speakText(passage.transcript);
+      if (!userProgress.listeningDone.includes(passage.id)) {
+        userProgress.listeningDone.push(passage.id);
+        saveUserProgress();
+      }
+    }
+
+    function checkListeningOption(pIdx, qIdx, oIdx) {
+      const qObj = LISTENING_PASSAGES[pIdx].questions[qIdx];
+      qObj.options.forEach((_, idx) => {
+        const btn = document.getElementById(`lopt-${pIdx}-${qIdx}-${idx}`);
+        btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50', 'font-bold');
+        if (idx === qObj.correct) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'font-bold');
+        } else if (idx === oIdx) {
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+    }
+
+    function toggleListeningTranscript(pIdx) {
+      document.getElementById(`ltranscript-${pIdx}`).classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 10. MODULE 5: WRITING & SENTENCE TRANSFORMATION
+    // =========================================================================
+    function renderWritingTasks() {
+      const container = document.getElementById('writing-tasks-container');
+      container.innerHTML = WRITING_TASKS.map((task, idx) => `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold">${task.type}</span>
+            <span class="text-xs text-slate-400">Từ khóa bắt buộc: ${task.requiredKeywords.map(k => `<code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700 font-mono">${k}</code>`).join(', ')}</span>
+          </div>
+
+          <p class="text-base font-bold text-slate-900">${task.prompt}</p>
+          <p class="text-xs text-slate-500 italic"><i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> ${task.hint}</p>
+
+          <textarea id="writing-input-${idx}" rows="2" placeholder="Nhập câu tiếng Anh của bạn tại đây..."
+            class="w-full p-3.5 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="evaluateWriting(${idx})" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">
+              <i class="fa-solid fa-spell-check mr-1.5"></i> Kiểm tra & Xem đáp án mẫu
+            </button>
+          </div>
+
+          <div id="writing-result-${idx}" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function evaluateWriting(idx) {
+      const task = WRITING_TASKS[idx];
+      const userText = document.getElementById(`writing-input-${idx}`).value.trim();
+      const resultBox = document.getElementById(`writing-result-${idx}`);
+
+      if (!userText) {
+        showToast('Hãy viết câu trả lời trước khi kiểm tra nhé!', 'warning');
+        return;
+      }
+
+      const lowerText = userText.toLowerCase();
+      const missingKeywords = task.requiredKeywords.filter(kw => !lowerText.includes(kw.toLowerCase()));
+      const hasPunctuation = /[.!?]$/.test(userText);
+      const startsCapital = /^[A-Z]/.test(userText);
+
+      resultBox.classList.remove('hidden');
+      resultBox.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-200">
+          ${missingKeywords.length === 0
+            ? '<span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-bold"><i class="fa-solid fa-check mr-1"></i>Đủ từ khóa yêu cầu</span>'
+            : `<span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Thiếu từ khóa: ${missingKeywords.join(', ')}</span>`
+          }
+          ${startsCapital && hasPunctuation
+            ? '<span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-bold">Đúng quy tắc viết hoa & dấu câu</span>'
+            : '<span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 font-bold">Lưu ý viết hoa đầu câu và dấu chấm cuối câu</span>'
+          }
+        </div>
+        <p class="text-indigo-950 pt-1"><strong><i class="fa-solid fa-star text-amber-500 mr-1"></i> Câu mẫu chuẩn TOEIC 750+:</strong> ${task.sampleAnswer}</p>
+        <p class="text-slate-600"><strong>Giải thích ngữ pháp:</strong> ${task.note}</p>
+      `;
+
+      if (!userProgress.writingDone.includes(task.id)) {
+        userProgress.writingDone.push(task.id);
+        saveUserProgress();
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', initAuth);
+  </script>
+</body>
+</html>
